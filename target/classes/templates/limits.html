@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!--#include head('Limits and analysis')-->
+</head>
+<body>
+
+<!--#include topbar(active)-->
+
+<main class="wrap">
+
+    <div class="page-head">
+        <h1>Practical limits of these techniques</h1>
+        <p>
+            Required reading before you rely on SafarGuard for anything that matters. Both features
+            are strong against the threats they were designed for and weak against everything else —
+            this page says exactly where the line is.
+        </p>
+    </div>
+
+    <div class="card prose">
+
+        <h2>1 · How much can actually be hidden</h2>
+        <p>
+            The steganography module writes one bit into each of the red, green and blue channels of
+            every pixel: <strong>3 bits per pixel</strong>, so the raw ceiling is
+            <code>width × height × 3 ÷ 8</code> bytes. The container header takes a fixed
+            <strong>12 bytes + the file name</strong> off that; the payload itself is stored
+            exactly as supplied.
+        </p>
+
+        <table class="tbl">
+            <tr>
+                <th>Cover photo</th>
+                <th>Raw capacity</th>
+                <th>Realistically usable</th>
+                <th>What that fits</th>
+            </tr>
+            <tr>
+                <td>800 × 600 thumbnail</td>
+                <td>176 KB</td>
+                <td>~53 KB at 30% fill</td>
+                <td>A long text note, a small scanned page</td>
+            </tr>
+            <tr>
+                <td>1920 × 1080 web hero</td>
+                <td>760 KB</td>
+                <td>~228 KB at 30% fill</td>
+                <td>A multi-page PDF manifest, a compressed passport scan</td>
+            </tr>
+            <tr>
+                <td>4000 × 3000 camera original</td>
+                <td>4.29 MB</td>
+                <td>~1.29 MB at 30% fill</td>
+                <td>Several scans, or a small archive of guest documents</td>
+            </tr>
+        </table>
+
+        <p>
+            <strong>Fill it and you get caught.</strong> Using the whole capacity replaces the entire
+            LSB plane with payload bits, which flattens the natural correlation between neighbouring
+            pixels and lights up under RS-analysis and the chi-square attack. As a working rule keep
+            the fill under <strong>25–30%</strong> of raw capacity: pick a cover several times larger
+            than the secret rather than the smallest one that technically fits.
+        </p>
+
+        <h2>2 · Is the change visible?</h2>
+        <p>
+            No. Flipping the least significant bit moves a channel by at most 1 of 255 levels — about
+            0.4% — and only about half the touched channels change at all. Measured on the sample
+            covers shipped with this project:
+        </p>
+        <ul>
+            <li><strong>PSNR above 51 dB</strong> for a typical note in a 1920 × 1080 photo (anything
+                above roughly 40 dB is accepted as imperceptible).</li>
+            <li><strong>Under 5%</strong> of all colour channels altered for a small payload.</li>
+            <li>No visible difference at 100% zoom, and none in the colour histogram at the scale a
+                human inspects it.</li>
+        </ul>
+        <p>
+            The <em>hide</em> screen reports both figures for every photo you produce, so this is
+            something you can check rather than take on trust.
+        </p>
+
+        <h2>3 · What destroys the hidden payload</h2>
+        <p>
+            This is the real limitation of spatial-domain LSB, and it is not a defect that can be
+            patched away — it is inherent to the technique. The payload lives in the exact numeric
+            value of every pixel, so <strong>anything that recomputes pixel values erases it</strong>.
+        </p>
+
+        <table class="tbl">
+            <tr><th>Operation</th><th>Hidden payload</th><th>Invisible watermark</th></tr>
+            <tr>
+                <td>Send the PNG as a file attachment</td>
+                <td><span class="badge badge-ok">survives</span></td>
+                <td><span class="badge badge-ok">survives</span></td>
+            </tr>
+            <tr>
+                <td>Copy, rename, move, back up</td>
+                <td><span class="badge badge-ok">survives</span></td>
+                <td><span class="badge badge-ok">survives</span></td>
+            </tr>
+            <tr>
+                <td>Re-save as JPEG (any quality)</td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+            </tr>
+            <tr>
+                <td>Resize, rotate, or filter</td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+            </tr>
+            <tr>
+                <td>Send as an inline photo on WhatsApp / Messenger</td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+            </tr>
+            <tr>
+                <td>Screenshot the image</td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+            </tr>
+            <tr>
+                <td>Crop out part of the frame</td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+                <td><span class="badge badge-warn">partly survives</span></td>
+            </tr>
+            <tr>
+                <td>Overlay a logo on one corner</td>
+                <td><span class="badge badge-bad">destroyed</span></td>
+                <td><span class="badge badge-ok">survives (lower confidence)</span></td>
+            </tr>
+        </table>
+
+        <p>
+            The crop and overlay rows are the one place where the two features behave differently.
+            The hidden payload is a single copy spread across the whole image, so losing any part of it
+            breaks the container framing and the entire message is lost — deliberately, since a
+            partially correct guest record is worse than none. The watermark instead repeats a full copy in every
+            <span>${tileSize}</span> × <span>${tileSize}</span> tile, so
+            surviving tiles still prove ownership and the share that survived becomes the confidence
+            score.
+        </p>
+
+        <h2>4 · There is no passphrase and no encryption</h2>
+        <p>
+            This is the most important limitation of the steganography feature, and it is deliberate.
+            The payload is hidden by <strong>simple sequential LSB</strong> and stored exactly as
+            supplied.
+        </p>
+        <ul>
+            <li><strong>Anyone who suspects a photo carries a payload can extract it.</strong> The
+                embedding order is fixed and public — bit <em>i</em> always sits in channel
+                <em>i</em>&nbsp;mod&nbsp;3 of pixel <em>i</em>&nbsp;/&nbsp;3 — so no secret is
+                needed to reverse it. The only protection is that an observer does not suspect
+                anything is hidden in the first place.</li>
+            <li><strong>Treat a stego photo as if it were the secret itself.</strong> If the photo is
+                intercepted <em>and</em> the interceptor is looking for steganography, the guest
+                record is exposed.</li>
+            <li><strong>It does not hide the transfer itself.</strong> Steganography conceals the
+                message, not the fact that the two branches exchange photos.</li>
+        </ul>
+
+        <h2>5 · Attacks this design does not stop</h2>
+        <ul>
+            <li><strong>Statistical steganalysis.</strong> RS-analysis and the chi-square attack can
+                detect LSB embedding, and sequential embedding makes this easier because the modified
+                bits cluster at the start of the image. Keeping the fill low is the mitigation, and it
+                is a mitigation, not a fix.</li>
+            <li><strong>Having the original cover.</strong> An attacker holding the unmodified photo can
+                simply diff the two files and see that the LSB plane differs. Never publish or send the
+                cover alongside its stego version.</li>
+            <li><strong>Watermark removal by re-encoding.</strong> An informed thief who re-saves the
+                photo as JPEG removes the invisible mark entirely. That is why the visible banner
+                exists — it forces the thief to visibly damage the image, and the two marks together
+                raise the cost of clean theft. Neither is unremovable.</li>
+            <li><strong>Copy attacks on the watermark.</strong> The mark asserts ownership but is not a
+                signature; someone who extracts the record could re-embed it elsewhere. Binding the
+                record to a private key would fix this and is the natural next version.</li>
+            <li><strong>The endpoint.</strong> Nothing here helps if the clerk's own machine is
+                compromised.</li>
+        </ul>
+
+        <h2>6 · Where the two features differ, in one table</h2>
+        <table class="tbl">
+            <tr><th></th><th>Steganography</th><th>Watermarking</th></tr>
+            <tr>
+                <th>Goal</th>
+                <td>Hide that a message exists at all</td>
+                <td>Prove who owns a published image, and whether it changed</td>
+            </tr>
+            <tr>
+                <th>Who should know</th>
+                <td>Ideally nobody — not even that a message exists</td>
+                <td>Anyone — including the thief and a court</td>
+            </tr>
+            <tr>
+                <th>Payload</th>
+                <td>Arbitrary guest data, stored as supplied, one copy</td>
+                <td>A small fixed ownership record, repeated many times</td>
+            </tr>
+            <tr>
+                <th>Bit plane used</th>
+                <td>Plane 0 (LSB) of R, G and B</td>
+                <td>Plane 1 of the blue channel</td>
+            </tr>
+            <tr>
+                <th>Success looks like</th>
+                <td>Nobody suspects anything is there</td>
+                <td>The mark is found and attributed after the image travelled</td>
+            </tr>
+            <tr>
+                <th>Failure mode</th>
+                <td>Detected, or payload lost to re-compression</td>
+                <td>Mark stripped, or falsely re-embedded elsewhere</td>
+            </tr>
+        </table>
+
+        <h2>7 · Operating rules for staff</h2>
+        <ul>
+            <li>Send stego photos as <strong>file attachments</strong>, never as inline images.</li>
+            <li>Pick a cover at least <strong>four times larger</strong> than the secret.</li>
+            <li>Never send the original cover and its stego version together.</li>
+            <li>Watermark with <strong>“Both”</strong>; visible-only will not survive verification.</li>
+            <li>Keep the un-watermarked master of every marketing photo in the archive.</li>
+        </ul>
+
+    </div>
+
+</main>
+
+<!--#include foot()-->
+</body>
+</html>

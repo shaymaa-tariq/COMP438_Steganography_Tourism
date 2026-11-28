@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!--#include head('Verify ownership')-->
+</head>
+<body>
+
+<!--#include topbar(active)-->
+
+<main class="wrap">
+
+    <div class="page-head">
+        <h1>Verify who owns a photograph</h1>
+        <p>
+            Found one of your property photos on a competitor's listing or an OTA page? Upload the file
+            here. SafarGuard looks for the invisible ownership record, reports who it belongs to, and
+            tells you how much of the image still carries an intact mark.
+        </p>
+    </div>
+
+    <!--#include error()-->
+
+    <div class="card">
+        <h2>Check an image</h2>
+        <p class="sub">Works on any image — it will simply report “no mark” when there is nothing to find.</p>
+
+        <form method="post" action="/verify" enctype="multipart/form-data">
+            <div class="field">
+                <label class="drop" id="verifyDrop">
+                    <input type="file" name="photo" id="verifyInput" accept=".png,.bmp,.gif,.jpg,.jpeg" required>
+                    <div class="drop-icon">🔎</div>
+                    <div class="drop-main">Click to choose the image to check</div>
+                    <div class="drop-sub">PNG or BMP · a JPEG copy will usually fail, which is itself informative</div>
+                    <div class="drop-file" id="verifyName"></div>
+                </label>
+            </div>
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary">🔎 Verify ownership</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ================= Result ================= -->
+    <!--#if verification--><div class="card">
+
+        <!-- Watermark found -->
+        <!--#if verification.found()--><div>
+            <div class="alert <!--#if verification.confidence() >= 90-->alert-ok<!--#endif--><!--#if !(verification.confidence() >= 90)-->alert-warn<!--#endif-->">
+                <span class="alert-icon"><!--#if verification.confidence() >= 90-->✔<!--#endif--><!--#if !(verification.confidence() >= 90)-->⚠<!--#endif--></span>
+                <span>${verification.message()}</span>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3 class="mt0">Ownership record recovered</h3>
+                    <table class="dl">
+                        <tr>
+                            <th>Registered owner</th>
+                            <td><strong>${verification.owner()}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Asset / licence reference</th>
+                            <td><code>${verification.assetId()}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Watermark issued at</th>
+                            <td>${verification.issuedAt()}</td>
+                        </tr>
+                        <tr>
+                            <th>Metadata</th>
+                            <td>
+                                <!--#if verification.metadataComplete()--><span class="badge badge-ok">
+                                    Watermark metadata successfully extracted
+                                </span><!--#endif-->
+                                <!--#if !(verification.metadataComplete())--><span class="badge badge-bad">
+                                    metadata incomplete
+                                </span><!--#endif-->
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Tiles scanned</th>
+                            <td>${scannedTiles}</td>
+                        </tr>
+                    </table>
+
+                    <h3>Mark survival across the frame</h3>
+                    <div class="bar <!--#if verification.confidence() < 90-->warn<!--#endif-->">
+                        <i style="width:${verification.confidence()}%"></i>
+                    </div>
+                    <p class="small muted mb0">
+                        <strong>${fmt(verification.confidence(), 1) + ' %'}</strong>
+                        of the image tiles still carry an intact, well-formed copy of the record.
+                        100% means an untouched original; a lower figure means the file was cropped,
+                        overlaid or partially edited after publication.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="mt0">The image you checked</h3>
+                    <div class="shot">
+                        <div class="shot-label">Under examination</div>
+                        <img src="$!{preview}" alt="The image being verified">
+                    </div>
+                </div>
+            </div>
+        </div><!--#endif-->
+
+        <!-- No watermark -->
+        <!--#if !(verification.found())--><div>
+            <div class="alert alert-error">
+                <span class="alert-icon">✖</span>
+                <span>
+                    <strong>No ownership watermark found.</strong>
+                    <span>${verification.message()}</span>
+                </span>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3 class="mt0">What this does and does not prove</h3>
+                    <p class="small muted">
+                        A negative result is <strong>not</strong> proof that the company does not own the
+                        photo. The invisible mark lives in the pixel values, so it is erased by anything
+                        that re-encodes them:
+                    </p>
+                    <ul class="small muted">
+                        <li>saving or re-uploading the image as JPEG,</li>
+                        <li>resizing, rotating or heavy cropping,</li>
+                        <li>a screenshot, or a social platform's automatic re-compression,</li>
+                        <li>a deliberate attack that randomises the low bit planes.</li>
+                    </ul>
+                    <p class="small muted mb0">
+                        If the file was published before watermarking was introduced, or it reached you
+                        through a platform that re-compresses uploads, expect this result. Ask for the
+                        original file where possible.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="mt0">The image you checked</h3>
+                    <div class="shot">
+                        <div class="shot-label">Under examination</div>
+                        <img src="$!{preview}" alt="The image being verified">
+                    </div>
+                </div>
+            </div>
+        </div><!--#endif-->
+    </div><!--#endif-->
+
+</main>
+
+<!--#include foot()-->
+<script src="/js/app.js"></script>
+</body>
+</html>

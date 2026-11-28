@@ -1,0 +1,50 @@
+<!--#fragment head-->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${__arg__} · SafarGuard</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <link rel="icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128737;</text></svg>">
+<!--#endfragment-->
+
+<!--#fragment topbar-->
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/">
+            <span class="brand-mark">🛡</span>
+            <span class="brand-text">
+                <strong>SafarGuard</strong>
+                <span>Tourism &amp; Hospitality media protection</span>
+            </span>
+        </a>
+
+        <input type="checkbox" id="navToggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+        <label class="nav-burger" for="navToggle" aria-label="Open navigation"><span></span></label>
+
+        <nav class="nav">
+            <a href="/"          class="<!--#if active == 'home'-->active<!--#endif-->">Home</a>
+            <a href="/hide"      class="<!--#if active == 'hide'-->active<!--#endif-->">Hide</a>
+            <a href="/reveal"    class="<!--#if active == 'reveal'-->active<!--#endif-->">Reveal</a>
+            <a href="/watermark" class="<!--#if active == 'watermark'-->active<!--#endif-->">Watermark</a>
+            <a href="/verify"    class="<!--#if active == 'verify'-->active<!--#endif-->">Verify</a>
+            <a href="/limits"    class="<!--#if active == 'limits'-->active<!--#endif-->">Limits</a>
+        </nav>
+    </div>
+</header>
+<!--#endfragment-->
+
+<!--#fragment foot-->
+<footer class="foot">
+    COMP438 — Special Topics: Encryption Theory · Project 2 · Birzeit University ·
+    Domain: <strong>Tourism &amp; Hospitality</strong>
+</footer>
+<!--#endfragment-->
+
+<!--#fragment error-->
+<!--#if error-->
+<div class="alert alert-error">
+    <span class="alert-icon">⚠</span>
+    <span>${error}</span>
+</div>
+<!--#endif-->
+<!--#endfragment-->

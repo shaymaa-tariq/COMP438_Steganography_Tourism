@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!--#include head('Hide a secret')-->
+</head>
+<body>
+
+<!--#include topbar(active)-->
+
+<main class="wrap">
+
+    <div class="page-head">
+        <h1>Hide a confidential record inside a destination photo</h1>
+        <p>
+            Use this when guest information has to travel over an ordinary channel — e-mail, WhatsApp,
+            a shared drive — and it must not be obvious that anything confidential is being sent. The
+            photo you get back looks and opens exactly like the one you put in.
+        </p>
+    </div>
+
+    <!--#include error()-->
+
+    <div class="card">
+        <h2 class="step"><span class="step-n">1</span>Choose the cover photo</h2>
+        <p class="sub">
+            A destination or property photo that would look unremarkable in this conversation.
+            Use PNG or BMP — a JPEG cover is accepted but the result is always saved as PNG.
+        </p>
+
+        <form method="post" action="/hide" enctype="multipart/form-data" id="hideForm">
+
+            <div class="field">
+                <label class="drop" id="coverDrop">
+                    <input type="file" name="cover" id="coverInput" accept=".png,.bmp,.gif,.jpg,.jpeg" required>
+                    <div class="drop-icon">🏝️</div>
+                    <div class="drop-main">Click to choose a cover photo</div>
+                    <div class="drop-sub">PNG or BMP recommended · up to 40 MB</div>
+                    <div class="drop-file" id="coverName"></div>
+                </label>
+            </div>
+
+            <h2 class="step" style="margin-top: 30px;"><span class="step-n">2</span>What are you hiding?</h2>
+            <p class="sub">Type a short note, or attach a guest file such as a scan or a PDF manifest.</p>
+
+            <div class="tabs">
+                <button type="button" class="tab active" data-target="paneText">Confidential note</button>
+                <button type="button" class="tab" data-target="paneFile">Guest file</button>
+            </div>
+
+            <div id="paneText">
+                <div class="field">
+                    <label for="secretText">Note to hide</label>
+                    <span class="hint">
+                        For example: passport numbers for an arriving group, a VIP's dietary and medical
+                        notes, or the rate a corporate client negotiated.
+                    </span>
+                    <textarea id="secretText" name="secretText" rows="7"
+                              placeholder="GROUP BZU-2026-114 — arriving 14 Mar, Dead Sea property&#10;Lead guest: A. Khalil, passport N1938472, expires 2029-06-01&#10;Room 812 — severe shellfish allergy, inform kitchen&#10;Corporate rate 42% — do not disclose to the group"></textarea>
+                </div>
+            </div>
+
+            <div id="paneFile" class="hidden">
+                <div class="field">
+                    <label class="drop" id="secretDrop">
+                        <input type="file" name="secretFile" id="secretInput">
+                        <div class="drop-icon">📄</div>
+                        <div class="drop-main">Click to choose the file to hide</div>
+                        <div class="drop-sub">Any file type · it is hidden inside the photo</div>
+                        <div class="drop-file" id="secretName"></div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary">🔒 Hide inside the photo</button>
+                <span class="small muted">The photo and the secret are processed in memory and never stored.</span>
+            </div>
+        </form>
+    </div>
+
+    <!-- ================= Result ================= -->
+    <!--#if outcome--><div class="card">
+        <h2>✅ Done — the secret is inside the photo</h2>
+        <p class="sub">
+            Hidden: <strong>${secretKind}</strong>
+            (<span>${outcome.payloadHuman()}</span>).
+            Send the stego photo below to the receiving branch. It must travel as a file
+            attachment, so that nothing re-compresses it on the way.
+        </p>
+
+        <div class="compare">
+            <div class="shot">
+                <div class="shot-label">Original cover <span>before</span></div>
+                <img src="$!{outcome.coverBase64()}" alt="Original cover photo">
+            </div>
+            <div class="shot">
+                <div class="shot-label">Stego photo <span>carries the secret</span></div>
+                <img src="$!{outcome.stegoBase64()}" alt="Stego photo containing the hidden payload">
+            </div>
+        </div>
+
+        <div class="metrics">
+            <div class="metric">
+                <div class="m-value">${outcome.psnrDisplay()}</div>
+                <div class="m-label">PSNR — above 40 dB is imperceptible</div>
+            </div>
+            <div class="metric">
+                <div class="m-value">${outcome.changedDisplay()}</div>
+                <div class="m-label">Colour channels actually altered</div>
+            </div>
+            <div class="metric">
+                <div class="m-value">${fmt(outcome.capacity().usagePercent(), 2) + ' %'}</div>
+                <div class="m-label">Of this photo's capacity used</div>
+            </div>
+            <div class="metric">
+                <div class="m-value">${outcome.capacity().usableHuman()}</div>
+                <div class="m-label">Capacity this photo offers</div>
+            </div>
+        </div>
+
+        <div class="bar <!--#if outcome.capacity().usagePercent() > 70-->warn<!--#endif-->">
+            <i style="width:${outcome.capacity().usagePercent()}%"></i>
+        </div>
+        <p class="small muted mb0">
+            <span>${outcome.capacity().width() + ' × ' + outcome.capacity().height() + ' px'}</span>
+            · <span>${outcome.capacity().requiredHuman()}</span> written of
+            <span>${outcome.capacity().usableHuman()}</span> usable
+        </p>
+
+        <div class="alert alert-warn" style="margin-top: 20px;">
+            <span class="alert-icon">⚠</span>
+            <span>
+                <strong>Download the PNG and send that exact file.</strong>
+                If the photo is re-saved as JPEG, resized, cropped or run through a messaging app that
+                re-compresses images, the hidden record is destroyed and cannot be recovered.
+                Send it as a document/file attachment, not as an inline photo.
+            </span>
+        </div>
+
+        <div class="btn-row" style="margin-top: 18px;">
+            <a class="btn btn-gold" href="/download/${downloadToken}">${'⬇ Download ' + outcome.downloadName()}</a>
+            <a class="btn btn-ghost" href="/reveal">Test recovery →</a>
+        </div>
+    </div><!--#endif-->
+
+</main>
+
+<!--#include foot()-->
+<script src="/js/app.js"></script>
+</body>
+</html>

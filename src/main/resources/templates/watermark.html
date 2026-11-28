@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!--#include head('Watermark a photo')-->
+</head>
+<body>
+
+<!--#include topbar(active)-->
+
+<main class="wrap">
+
+    <div class="page-head">
+        <h1>Watermark promotional photography before publishing</h1>
+        <p>
+            Every hotel, beach and heritage-site photo that goes onto the website or out to a booking
+            partner passes through here first. Unlike the steganography screens, nothing is being kept
+            secret — the point is that ownership can be <em>proven</em> later.
+        </p>
+    </div>
+
+    <!--#include error()-->
+
+    <div class="card">
+        <h2>Stamp a photo</h2>
+        <p class="sub">The original is never modified; you get a new PNG to publish.</p>
+
+        <form method="post" action="/watermark" enctype="multipart/form-data">
+
+            <div class="field">
+                <label class="drop" id="photoDrop">
+                    <input type="file" name="photo" id="photoInput" accept=".png,.bmp,.gif,.jpg,.jpeg" required>
+                    <div class="drop-icon">📸</div>
+                    <div class="drop-main">Click to choose the promotional photo</div>
+                    <div class="drop-sub">At least 128 × 128 px for the invisible mark</div>
+                    <div class="drop-file" id="photoName"></div>
+                </label>
+            </div>
+
+            <div class="grid-2">
+                <div class="field">
+                    <label for="owner">Owner shown on the mark</label>
+                    <span class="hint">The property or operator that holds the copyright.</span>
+                    <input type="text" id="owner" name="owner" required maxlength="80"
+                           value="Dead Sea Sunrise Resort" placeholder="e.g. Dead Sea Sunrise Resort">
+                </div>
+                <div class="field">
+                    <label for="assetId">Asset / licence reference</label>
+                    <span class="hint">Your internal catalogue number, so a match can be traced to a record.</span>
+                    <input type="text" id="assetId" name="assetId" maxlength="40"
+                           value="DSSR-MKT-2026-0412" placeholder="e.g. DSSR-MKT-2026-0412">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Which mark to apply</label>
+                <div class="pills" id="modePills">
+                    <label class="pill">
+                        <input type="radio" name="mode" value="VISIBLE">
+                        Visible only
+                        <small>Deters casual re-posting; easy to crop off.</small>
+                    </label>
+                    <label class="pill">
+                        <input type="radio" name="mode" value="INVISIBLE">
+                        Invisible only
+                        <small>Clean image, ownership provable with this tool.</small>
+                    </label>
+                    <label class="pill checked">
+                        <input type="radio" name="mode" value="BOTH" checked>
+                        Both <strong>(recommended)</strong>
+                        <small>Visible deterrent plus a provable hidden record.</small>
+                    </label>
+                </div>
+            </div>
+
+            <div class="field" id="opacityField">
+                <label for="opacity">Visible watermark strength — <span id="opacityValue">25</span>%</label>
+                <span class="hint">
+                    Lower keeps the photo attractive for marketing; higher makes theft harder but hurts
+                    the image. 20–30% is the usual compromise.
+                </span>
+                <input type="range" id="opacity" name="opacity" min="8" max="70" value="25" style="width:100%">
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary">© Apply watermark</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ================= Result ================= -->
+    <!--#if watermarked--><div class="card">
+        <h2>✅ Watermarked and ready to publish</h2>
+        <p class="sub">
+            Registered to <strong>${owner}</strong>
+            under reference <strong>${assetId}</strong>.
+        </p>
+
+        <div class="compare">
+            <div class="shot">
+                <div class="shot-label">Original <span>as supplied</span></div>
+                <img src="$!{original}" alt="Original photo">
+            </div>
+            <div class="shot">
+                <div class="shot-label">Watermarked <span>${mode}</span></div>
+                <img src="$!{watermarked}" alt="Watermarked photo">
+            </div>
+        </div>
+
+        <div class="metrics">
+            <div class="metric">
+                <div class="m-value">${mode}</div>
+                <div class="m-label">Marks applied</div>
+            </div>
+            <div class="metric">
+                <div class="m-value"><!--#if tiles > 0-->${tiles}<!--#endif--><!--#if !(tiles > 0)-->—<!--#endif--></div>
+                <div class="m-label">Redundant copies of the hidden record</div>
+            </div>
+            <div class="metric">
+                <div class="m-value">${psnr}</div>
+                <div class="m-label">PSNR against the original</div>
+            </div>
+            <div class="metric">
+                <div class="m-value">Owner + ID</div>
+                <div class="m-label">Ownership metadata in every copy</div>
+            </div>
+        </div>
+
+        <!--#if tiles > 0--><div class="alert alert-info" style="margin-top: 18px;">
+            <span class="alert-icon">ℹ</span>
+            <span>
+                The ownership record is repeated <strong>${tiles}</strong> times across the
+                frame — once per 128 × 128 tile. Because every tile carries a full copy, the mark can
+                still be recovered from a crop, and the share of surviving tiles becomes the confidence
+                score on the verification screen.
+            </span>
+        </div><!--#endif-->
+
+        <!--#if mode == 'VISIBLE'--><div class="alert alert-warn" style="margin-top: 14px;">
+            <span class="alert-icon">⚠</span>
+            <span>
+                You applied the <strong>visible mark only</strong>. It can be cropped or cloned out in a
+                few seconds, and this photo will <em>not</em> pass ownership verification. Use “Both”
+                for anything that matters.
+            </span>
+        </div><!--#endif-->
+
+        <div class="btn-row" style="margin-top: 18px;">
+            <a class="btn btn-gold" href="/download/${downloadToken}">${'⬇ Download ' + downloadName}</a>
+            <a class="btn btn-ghost" href="/verify">Verify this photo →</a>
+        </div>
+    </div><!--#endif-->
+
+</main>
+
+<!--#include foot()-->
+<script src="/js/app.js"></script>
+</body>
+</html>

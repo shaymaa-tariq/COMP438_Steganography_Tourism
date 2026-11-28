@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!--#include head('Something went wrong')-->
+</head>
+<body>
+
+<!--#include topbar(active)-->
+
+<main class="wrap">
+    <div class="card">
+        <h2>That did not work</h2>
+        <div class="alert alert-error" style="margin-top: 14px;">
+            <span class="alert-icon">⚠</span>
+            <span>${error} ?: 'An unexpected error occurred.'</span>
+        </div>
+        <div class="btn-row">
+            <a class="btn btn-primary" href="/">Back to the overview</a>
+        </div>
+    </div>
+</main>
+
+<!--#include foot()-->
+</body>
+</html>

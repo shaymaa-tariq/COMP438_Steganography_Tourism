@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!--#include head('Overview')-->
+</head>
+<body>
+
+<!--#include topbar(active)-->
+
+<main class="wrap">
+
+    <section class="hero">
+        <div class="eyebrow">🛡 Tourism &amp; Hospitality · COMP438 Project 2</div>
+        <h1>Protecting Your Travel Memories</h1>
+        <p>
+            SafarGuard is the media-security console used by a Palestinian tour operator that runs
+            hotels in Ramallah, Bethlehem and on the Dead Sea. It <strong>hides</strong> sensitive
+            guest information inside ordinary destination photos so that nobody can tell a secret is
+            being sent, and it adds <strong>watermarks</strong> to the marketing photography the
+            company publishes so that ownership can be proven when a competitor re-posts it.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-gold" href="/hide">Hide a secret</a>
+            <a class="btn btn-ghost" href="/verify">Verify ownership</a>
+        </div>
+    </section>
+
+    <!-- The distinction the brief asks to be made explicit ------------------ -->
+    <div class="split-note" style="margin-bottom: 24px;">
+        <div>
+            <h3>🕵️ Steganography — hiding that a message exists</h3>
+            <p>
+                <strong>Goal: secrecy of existence.</strong> A reservations clerk in Ramallah must send
+                a VIP group's passport scans and medical notes to the Dead Sea property. An encrypted
+                attachment would announce that something confidential is moving.
+            </p>
+            <p>
+                Instead the file is <em>buried</em> in a photo of the resort — the kind
+                of image the two branches exchange every day. An observer sees a holiday snapshot
+                and has no reason to suspect that anything is inside at all.
+            </p>
+        </div>
+        <div>
+            <h3>©️ Watermarking — proving who owns the media</h3>
+            <p>
+                <strong>Goal: attribution.</strong> The marketing team publishes hotel and
+                heritage-site photography to the website and to booking partners. There is nothing
+                secret about it — the whole point is that people see it.
+            </p>
+            <p>
+                The problem is theft. A watermark is embedded so that when the photo turns up on a
+                competitor's listing, the company can demonstrate in front of a third party that it
+                owns the image and show whether the file has been altered since publication.
+            </p>
+        </div>
+    </div>
+
+    <div class="grid-3">
+
+        <article class="feature">
+            <div class="f-icon">🖼️</div>
+            <h3>Hide a secret in a photo</h3>
+            <p>
+                Choose a destination photo and either type a confidential note or attach a guest file.
+                The payload is written into the image's least-significant bits, one bit at a time,
+                in sequential order.
+            </p>
+            <a class="btn btn-primary" href="/hide">Open</a>
+        </article>
+
+        <article class="feature">
+            <div class="f-icon">🔓</div>
+            <h3>Recover a hidden secret</h3>
+            <p>
+                The receiving branch uploads the photo and gets the original note or file back,
+                read out of the same sequential bits. A photo that carries nothing is reported
+                as carrying nothing.
+            </p>
+            <a class="btn btn-primary" href="/reveal">Open</a>
+        </article>
+
+        <article class="feature">
+            <div class="f-icon">©️</div>
+            <h3>Watermark a promotional photo</h3>
+            <p>
+                Stamp brand photography with a visible ownership banner, an invisible ownership record
+                repeated across the whole frame, or both — before it goes out to the website and the
+                booking partners.
+            </p>
+            <a class="btn btn-primary" href="/watermark">Open</a>
+        </article>
+
+        <article class="feature">
+            <div class="f-icon">🔎</div>
+            <h3>Verify ownership of an image</h3>
+            <p>
+                Found one of your photos on someone else's listing? Upload it here. SafarGuard reports
+                the registered owner, the licence reference, when it was issued, and how much of the
+                mark survived any editing.
+            </p>
+            <a class="btn btn-primary" href="/verify">Open</a>
+        </article>
+
+        <article class="feature">
+            <div class="f-icon">📐</div>
+            <h3>Limits &amp; analysis</h3>
+            <p>
+                How much data actually fits, what PSNR figures to expect, and exactly which everyday
+                operations — re-saving as JPEG, resizing, screenshotting — destroy the hidden payload
+                or the watermark.
+            </p>
+            <a class="btn btn-ghost" href="/limits">Read</a>
+        </article>
+
+        <article class="feature">
+            <div class="f-icon">🧭</div>
+            <h3>Suggested demo route</h3>
+            <p>
+                Hide a passport note in a resort photo → recover it → try a clean photo and watch it
+                be refused → watermark a marketing shot → verify it → verify an unwatermarked photo
+                and watch it fail.
+            </p>
+            <a class="btn btn-ghost" href="/hide">Start</a>
+        </article>
+
+    </div>
+
+    <div class="card" style="margin-top: 24px;">
+        <h2>What is under the hood</h2>
+        <p class="sub">
+            Both features are implemented from first principles in Java. The project uses
+            <strong>no cryptography at all</strong> &mdash; no encryption, no passphrase, no key
+            derivation and no cryptographic hash.
+        </p>
+        <table class="dl">
+            <tr>
+                <th>Steganographic technique</th>
+                <td>
+                    <strong>Simple sequential LSB substitution.</strong> Bit <em>i</em> of the
+                    payload goes into channel <em>i</em>&nbsp;mod&nbsp;3 of pixel
+                    <em>i</em>&nbsp;/&nbsp;3, in scan order across the R, G and B channels.
+                    3 bits per pixel of raw capacity.
+                </td>
+            </tr>
+            <tr>
+                <th>Payload protection</th>
+                <td>
+                    <strong>None &mdash; the payload is stored as supplied.</strong> There is no
+                    encryption and no passphrase. SafarGuard is a pure steganography tool: its only
+                    protection is that nobody suspects a message is there. Because the reading order
+                    is fixed and public, <strong>anyone who suspects a photo carries a payload can
+                    extract it</strong>.
+                </td>
+            </tr>
+            <tr>
+                <th>Integrity</th>
+                <td>
+                    The container's <code>SGRD</code> magic bytes and length fields are read back
+                    first, so a photo that carries nothing &mdash; or one edited after embedding
+                    &mdash; fails to parse and is reported instead of returning nonsense.
+                </td>
+            </tr>
+            <tr>
+                <th>Watermarking technique</th>
+                <td>
+                    An ownership record (owner, asset id, issue timestamp) written into
+                    <em>bit plane 1</em> of the blue channel and repeated in every 128×128 tile,
+                    plus an optional visible diagonal banner. The mark identifies ownership and
+                    supports later verification of the media; it is not a cryptographic signature.
+                </td>
+            </tr>
+            <tr>
+                <th>Why two different bit planes</th>
+                <td>
+                    Steganography uses plane 0 and watermarking uses plane 1, so a single photo can
+                    carry a hidden payload <em>and</em> an ownership mark without either destroying
+                    the other.
+                </td>
+            </tr>
+            <tr>
+                <th>Output format</th>
+                <td>
+                    Always PNG. PNG compression is lossless, so the embedded bits survive the round
+                    trip; JPEG would quantise them away.
+                </td>
+            </tr>
+        </table>
+    </div>
+
+</main>
+
+<!--#include foot()-->
+</body>
+</html>

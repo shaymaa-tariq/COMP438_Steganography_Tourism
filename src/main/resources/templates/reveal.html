@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!--#include head('Recover a secret')-->
+</head>
+<body>
+
+<!--#include topbar(active)-->
+
+<main class="wrap">
+
+    <div class="page-head">
+        <h1>Recover a hidden record from a photo</h1>
+        <p>
+            The receiving branch uploads the photo it was sent and SafarGuard reads the hidden
+            bits back in the same sequential order they were written. If the photo carries nothing,
+            SafarGuard says so.
+        </p>
+    </div>
+
+    <!--#include error()-->
+
+    <div class="card">
+        <h2>Open a photo</h2>
+        <p class="sub">It must be the exact PNG file produced by SafarGuard, not a re-saved copy.</p>
+
+        <form method="post" action="/reveal" enctype="multipart/form-data">
+            <div class="field">
+                <label class="drop" id="stegoDrop">
+                    <input type="file" name="stego" id="stegoInput" accept=".png,.bmp,.gif,.jpg,.jpeg" required>
+                    <div class="drop-icon">🖼️</div>
+                    <div class="drop-main">Click to choose the photo you received</div>
+                    <div class="drop-sub">PNG or BMP</div>
+                    <div class="drop-file" id="stegoName"></div>
+                </label>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary">🔓 Recover the hidden record</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ================= Result ================= -->
+    <!--#if found--><div class="card">
+        <div class="alert alert-ok">
+            <span class="alert-icon">✔</span>
+            <span>
+                <strong>Hidden record recovered successfully.</strong>
+                The container header read back correctly along the secret pixel path, which means
+                this is the payload that was embedded.
+            </span>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <h3 class="mt0">The photo you opened</h3>
+                <div class="shot">
+                    <div class="shot-label">Carrier <span>${payloadSize}</span></div>
+                    <img src="$!{preview}" alt="The photo that carried the secret">
+                </div>
+            </div>
+
+            <div>
+                <h3 class="mt0">Recovered secret</h3>
+
+                <!-- Text payload -->
+                <!--#if !isFile--><div>
+                    <div class="secret-box">${secretText}</div>
+                    <p class="small muted" style="margin-top: 10px;">
+                        <span>${payloadSize}</span> of text. Treat this as guest data —
+                        do not leave it on screen.
+                    </p>
+                </div><!--#endif-->
+
+                <!-- File payload -->
+                <!--#if isFile--><div>
+                    <div class="alert alert-info">
+                        <span class="alert-icon">📄</span>
+                        <span>
+                            The hidden payload is a file:
+                            <strong>${secretFileName}</strong>
+                            (<span>${payloadSize}</span>).
+                            Its original name was recovered along with the contents.
+                        </span>
+                    </div>
+                    <a class="btn btn-gold" href="/download/${downloadToken}">${'⬇ Download ' + secretFileName}</a>
+                    <p class="small muted" style="margin-top: 12px;">
+                        The download link expires after 30 minutes and the file is never written to the
+                        server's disk.
+                    </p>
+                </div><!--#endif-->
+            </div>
+        </div>
+    </div><!--#endif-->
+
+</main>
+
+<!--#include foot()-->
+<script src="/js/app.js"></script>
+</body>
+</html>
